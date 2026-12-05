@@ -457,7 +457,7 @@ if(state==='ride'&&!p.f){var dz=zc-p.zs;if(Math.abs(dz)<2.3&&Math.abs(px-x)<1.35
 MP.jamT-=dt;$('pl').textContent=(state==='ride'||state==='finish')?' · Platz '+(ahead+1)+'/'+racers+(racers>1?(ln?' · vorne: '+String(ln).slice(0,9):' · du führst'):''):'';
 MP.sendT-=dt;if(MP.sendT<=0){MP.sendT=state==='ride'?0.12:0.6;mpSend();}
 MP.listT-=dt;if(MP.listT<=0){MP.listT=0.6;
-if(state==='lobby'){var rows=[[myName()+' (du)','bereit']];for(id in MP.peers){p=MP.peers[id];if(p.l)rows.push([p.n,'bereit']);else rows.push([p.n,'fährt gerade']);}mpList($('lobL'),rows);}
+if(state==='lobby'){var rows=[[myName()+' (du)','bereit']];for(id in MP.peers){p=MP.peers[id];if(p.l)rows.push([p.n,'bereit']);else rows.push([p.n,'fährt gerade']);}mpList($('lobL'),rows);if(MP.ok){var hold=IS_M&&rows.length>1;$('lobGo').style.display=hold?'none':'';$('lobGo').textContent='Rennen starten ('+rows.length+' Fahrer)';$('lobT').textContent=hold?'Gleich geht es los. Die anderen starten das Rennen.':'Alle am Tisch öffnen den Link und tippen auf „Gemeinsam fahren“. Erst starten, wenn alle in der Liste stehen.';}}
 if(state==='finish'){var all=[{n:myName()+' (du)',f:time,m:count}];for(id in MP.peers){p=MP.peers[id];if(!p.l)all.push({n:p.n,f:p.f,m:p.m});}
 all.sort(function(a,b){return (a.f||1e9)-(b.f||1e9);});mpList($('rank'),all.map(function(r,i){return [(i+1)+'. '+r.n,r.f?fmt(r.f)+' · '+r.m+' Krüge':'fährt noch'];}));$('rank').style.display='flex';}}}
 $('mpBtn').addEventListener('click',function(){initAudio();MP.on=true;$('start').style.display='none';mpEnter();});
