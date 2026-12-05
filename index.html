@@ -441,8 +441,8 @@ var PAL=[0xe63946,0x2a9d8f,0xf4a261,0x8338ec,0x3a86ff,0xffbe0b,0xfb5607,0x06d6a0
 function colOf(id){var h=0;for(var i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))>>>0;return PAL[h%PAL.length];}
 function myName(){var n=($('name').value||'').trim().slice(0,12);return n||'Fahrer';}
 function mkRival(col,name,hi,photo){var g=new THREE.Group();
-[[-0.78,0.36,0.55,0.36],[0.78,0.36,0.55,0.36],[0,0.3,-1.05,0.3]].forEach(function(w){M(new THREE.CylinderGeometry(w[3],w[3],0.28,14),DARK,g,w[0],w[1],w[2]).rotation.z=Math.PI/2;});
-M(new THREE.BoxGeometry(1.5,0.1,0.1),SILV,g,0,0.38,0.55);M(new THREE.BoxGeometry(0.13,0.13,1.75),SILV,g,0,0.4,-0.25);M(new THREE.BoxGeometry(0.62,0.4,0.6),col,g,0,0.62,0.5);
+[[mkWheel(0.36,0.3),-0.78,0.36,0.55],[mkWheel(0.36,0.3),0.78,0.36,0.55],[mkWheel(0.3,0.22),0,0.3,-1.05],[mkSeat(),0,0.52,0.45],[mkBar(),0,1.0,-0.2]].forEach(function(a){a[0].position.set(a[1],a[2],a[3]);g.add(a[0]);});
+M(new THREE.BoxGeometry(1.5,0.1,0.1),SILV,g,0,0.38,0.55);M(new THREE.BoxGeometry(0.13,0.13,1.75),SILV,g,0,0.4,-0.25);M(new THREE.CylinderGeometry(0.03,0.03,1.5,6),SILV,g,0.55,1.0,0.95);M(new THREE.BoxGeometry(0.5,0.3,0.04),col,g,0.82,1.58,0.95);
 var rh=glReady?mkHero(hi,photo):null;if(rh){rh.root.position.set(0,0.14,0.48);rh.play('Sit_Chair_Idle');g.add(rh.root);g.userData.h=rh;}else{M(new THREE.CylinderGeometry(0.22,0.18,0.55,12),col,g,0,1.05,0.5);M(new THREE.SphereGeometry(0.16,12,10),SKIN,g,0,1.5,0.5);M(new THREE.SphereGeometry(0.19,12,8,0,6.29,0,1.7),col,g,0,1.54,0.5);}
 var cv=document.createElement('canvas');cv.width=256;cv.height=64;var c=cv.getContext('2d');c.font='800 40px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=8;c.strokeStyle='#2a1c24';c.strokeText(name,128,34);c.fillStyle='#fff';c.fillText(name,128,34);
 var tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false}));sp.scale.set(3.4,0.85,1);sp.position.set(0,2.9,0.4);g.add(sp);return g;}
@@ -456,10 +456,10 @@ MP.cli.on('message',function(topic,payload){var d;try{d=JSON.parse(payload.toStr
 if(topic===MP.base+'/go'){if(state==='lobby'&&Array.isArray(d.ids))mpGo(d.ids);return;}
 var id=topic.slice(MP.base.length+3);if(topic.indexOf(MP.base+'/s/')!==0||id===MP.id||!/^[a-z0-9]{3,12}$/.test(id))return;
 var p=MP.peers[id];if(!p){p=MP.peers[id]={obj:null,zs:null};}
-p.n=String(d.n||'?').slice(0,12);p.z=+d.z||0;p.o=clamp(+d.o||0,-9,9);p.m=(+d.m||0)|0;p.f=+d.f||0;p.l=d.l?1:0;p.v=clamp(+d.v||0,0,40);p.t=performance.now();p.h=((+d.h||0)|0)%5;p.p=d.p?1:0;p.j=clamp(+d.j||0,0,12);var sig=p.n+'|'+p.h+'|'+p.p+'|'+(glReady?1:0);
+p.n=String(d.n||'?').slice(0,12);p.z=+d.z||0;p.o=clamp(+d.o||0,-9,9);p.m=(+d.m||0)|0;p.f=+d.f||0;p.l=d.l?1:0;p.v=clamp(+d.v||0,0,40);p.t=performance.now();p.h=((+d.h||0)|0)%5;p.p=d.p?1:0;p.j=clamp(+d.j||0,0,12);p.lat=clamp(Date.now()-(+d.t||Date.now()),0,600);var sig=p.n+'|'+p.h+'|'+p.p+'|'+(glReady?1:0);
 if(!p.obj||p.objN!==sig){if(p.obj){if(p.obj.userData.h)dropHero(p.obj.userData.h);scene.remove(p.obj);}p.obj=mkRival(colOf(id),p.n,p.h,p.p);p.objN=sig;p.obj.visible=false;scene.add(p.obj);}});
 setTimeout(mpFail,10000);});}
-function mpSend(){if(!MP.cli||!MP.ok)return;try{MP.cli.publish(MP.base+'/s/'+MP.id,JSON.stringify({n:myName(),z:+zc.toFixed(1),o:+off.toFixed(2),m:count,f:state==='finish'?+time.toFixed(2):0,l:state==='lobby'?1:0,v:+speed.toFixed(1),h:myHero,p:IS_M?1:0,j:+jy.toFixed(1)}));}catch(e){}}
+function mpSend(){if(!MP.cli||!MP.ok)return;try{MP.cli.publish(MP.base+'/s/'+MP.id,JSON.stringify({n:myName(),z:+zc.toFixed(1),o:+off.toFixed(2),m:count,f:state==='finish'?+time.toFixed(2):0,l:state==='lobby'?1:0,v:+speed.toFixed(1),h:myHero,p:IS_M?1:0,j:+jy.toFixed(1),t:Date.now()}));}catch(e){}}
 function seatAll(){reset();parts.forEach(function(p){tilt.add(p.g);p.g.position.set(p.t[0],p.t[1],p.t[2]);p.g.rotation.set(0,0,0);p.placed=true;p.anim=1;p.ghost.visible=false;});
 helmet.visible=true;quiff.visible=false;tilt.add(av);av.position.set(0,-0.36,0.5);pose(1);if(me){heroSeat(true);me.play('Sit_Chair_Idle');}head.rotation.set(0,0,0);arms[1].rotation.z=-0.1;
 }
@@ -472,13 +472,13 @@ function fmt(s){var m=Math.floor(s/60),x=Math.floor(s%60);return m+':'+(x<10?'0'
 function mpFrame(dt,x){var now=performance.now(),ahead=0,racers=1,id,p,lz=zc,ln='';
 for(id in MP.peers){p=MP.peers[id];if(now-p.t>7000){if(p.obj){if(p.obj.userData.h)dropHero(p.obj.userData.h);scene.remove(p.obj);}delete MP.peers[id];continue;}
 var show=!p.l&&(state==='ride'||state==='finish'||state==='count');if(p.obj)p.obj.visible=show;if(p.l)continue;racers++;
-var ez=p.f?FIN-8:Math.max(FIN-8,p.z-p.v*(now-p.t)/1000);if(p.zs===null||Math.abs(p.zs-ez)>40)p.zs=ez;p.zs+=(ez-p.zs)*Math.min(1,dt*6);
+var ez=p.f?FIN-8:Math.max(FIN-8,p.z-p.v*(now-p.t+(p.lat||0))/1000);if(p.zs===null||Math.abs(p.zs-ez)>40)p.zs=ez;p.zs+=(ez-p.zs)*Math.min(1,dt*11);
 p.os=(p.os===undefined?p.o:p.os+(p.o-p.os)*Math.min(1,dt*7));var px=pathX(p.zs)+p.os;p.js=(p.js||0)+(p.j-(p.js||0))*Math.min(1,dt*10);if(p.obj){p.obj.position.set(px,Math.max(groundY(px,p.zs),roadY(p.zs))+p.js,p.zs);p.obj.rotation.y=Math.atan(dPath(p.zs));}
 var hh=p.obj&&p.obj.userData.h,ik2=introK();if(hh){if(ik2>=0&&ik2<1){if(!p.ch){hh.play(p.p?'Walking_A':'Cheer');p.ch=1;}if(p.p)hh.root.position.set(1.3*Math.min(1,(1-ik2)*3),0,0.48+(1-ik2)*8);else hh.root.position.set(1.25,0,0.5);}else if(p.ch){p.ch=0;hh.root.position.set(0,0.14,0.48);hh.play('Sit_Chair_Idle');}}
 if(p.p&&p.obj)MP.mz=[p.obj.position.x,p.obj.position.y,p.obj.position.z];if(p.zs<zc)ahead++;if(p.zs<lz){lz=p.zs;ln=p.n;}
 if(state==='ride'&&!p.f){var dz=zc-p.zs;if(Math.abs(dz)<2.3&&Math.abs(px-x)<1.35&&MP.jamT<=0&&time>6&&Math.abs(jy-(p.js||0))<1){if(dz>0)speed*=0.88;off+=(x>=px?0.45:-0.45);flash('Rempler!');sBump();MP.jamT=0.8;}}}
 MP.jamT-=dt;$('pl').textContent=(state==='ride'||state==='finish')?' · Platz '+(ahead+1)+'/'+racers+(racers>1?(ln?' · vorne: '+String(ln).slice(0,9):' · du führst'):''):'';
-MP.sendT-=dt;if(MP.sendT<=0){MP.sendT=state==='ride'?0.09:0.6;mpSend();}
+MP.sendT-=dt;if(MP.sendT<=0){MP.sendT=state==='ride'?0.07:0.6;mpSend();}
 MP.listT-=dt;if(MP.listT<=0){MP.listT=0.6;
 if(state==='lobby'){var rows=[[myName()+' (du)','bereit']];for(id in MP.peers){p=MP.peers[id];if(p.l)rows.push([p.n,'bereit']);else rows.push([p.n,'fährt gerade']);}mpList($('lobL'),rows);if(MP.ok){var mzIn=false;for(id in MP.peers)if(MP.peers[id].p&&MP.peers[id].l)mzIn=true;var hold=!IS_M&&mzIn;$('lobGo').style.display=hold?'none':'';$('lobGo').textContent='Rennen starten ('+rows.length+' Fahrer)';$('lobT').textContent=hold?'Gleich geht es los. Moritz startet das Rennen.':'Alle am Tisch öffnen den Link und tippen auf „Gemeinsam fahren“. Erst starten, wenn alle in der Liste stehen.';}}
 if(state==='finish'){var all=[{n:myName()+' (du)',f:time,m:count}];for(id in MP.peers){p=MP.peers[id];if(!p.l)all.push({n:p.n,f:p.f,m:p.m});}
